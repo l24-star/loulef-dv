@@ -178,7 +178,6 @@ public class MainActivity extends AppCompatActivity {
         qualityAdapter = new QualityAdapter();
         qualityList.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
         qualityList.setAdapter(qualityAdapter);
-        qualityList.setHasFixedSize(true);
     }
 
     private void setupHistory() {
