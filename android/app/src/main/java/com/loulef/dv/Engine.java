@@ -59,7 +59,7 @@ public final class Engine {
             q.formatId = f.getFormatId();
             q.ext = f.getExt() == null ? "mp4" : f.getExt();
             q.label = q.height + "p";
-            if (q.fps >= 50) {
+            if (q.fps > 0) {
                 q.label = q.label + " · " + q.fps + " FPS";
             }
             long size = f.getFileSize();

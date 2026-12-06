@@ -21,7 +21,7 @@ public class SplashActivity extends AppCompatActivity {
         retry.setOnClickListener(v -> {
             retry.setVisibility(View.GONE);
             status.setText(R.string.splash_preparing);
-            startEngine(false);
+            startEngine(true);
         });
 
         startEngine(false);
