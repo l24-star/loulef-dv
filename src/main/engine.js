@@ -84,17 +84,21 @@ function runOnce(exe, args, { timeout = 90000, collectLimit = 64 * 1024 * 1024 }
   });
 }
 
+/* 60 fps first: if the source offers 50/60 fps at this height, ignore the 30 fps variants */
 function pickVideoAtHeight(videos, height) {
-  const score = (f) => {
-    const fps = f.fps || 0;
-    const codec = String(f.vcodec || "");
-    /* prefer H.264 (plays everywhere on Windows/Android), then mp4 container */
-    const codecBonus = codec.startsWith("avc") || codec.startsWith("h264") ? 400 : 0;
-    const ext = f.ext === "mp4" ? 200 : f.ext === "webm" ? 50 : 0;
-    const hdr = f.dynamic_range && f.dynamic_range !== "SDR" ? -60 : 0;
-    return codecBonus + ext + fps * 4 + (f.tbr || 0) / 10 + hdr;
-  };
-  return videos.filter((f) => f.height === height).sort((a, b) => score(b) - score(a))[0];
+  const candidates = videos.filter((f) => f.height === height);
+  const highFps = candidates.filter((f) => (f.fps || 0) >= 50);
+  const pool = highFps.length ? highFps : candidates;
+  return pool.sort((a, b) => scoreFormat(b) - scoreFormat(a))[0];
+}
+
+function scoreFormat(f) {
+  const fps = f.fps || 0;
+  /* prefer H.264 (plays everywhere on Windows/Android), then mp4 container */
+  const codecBonus = String(f.vcodec || "").startsWith("avc") || String(f.vcodec || "").startsWith("h264") ? 400 : 0;
+  const ext = f.ext === "mp4" ? 200 : f.ext === "webm" ? 50 : 0;
+  const hdr = f.dynamic_range && f.dynamic_range !== "SDR" ? -60 : 0;
+  return codecBonus + ext + fps * 4 + (f.tbr || 0) / 10 + hdr;
 }
 
 function estimateBytes(format, duration) {

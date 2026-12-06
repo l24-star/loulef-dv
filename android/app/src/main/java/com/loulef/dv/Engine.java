@@ -32,6 +32,19 @@ public final class Engine {
             return out;
         }
 
+        /* highest frame rate offered at each height, so 60 fps wins over 30 fps */
+        Map<Integer, Integer> maxFps = new TreeMap<>(Collections.reverseOrder());
+        for (VideoFormat f : formats) {
+            if (f.getHeight() <= 0) {
+                continue;
+            }
+            String vcodec = f.getVcodec();
+            if (vcodec == null || "none".equalsIgnoreCase(vcodec)) {
+                continue;
+            }
+            maxFps.put(f.getHeight(), Math.max(maxFps.getOrDefault(f.getHeight(), 0), f.getFps()));
+        }
+
         Map<Integer, VideoFormat> best = new TreeMap<>(Collections.reverseOrder());
         for (VideoFormat f : formats) {
             if (f.getHeight() <= 0) {
@@ -39,6 +52,9 @@ public final class Engine {
             }
             String vcodec = f.getVcodec();
             if (vcodec == null || "none".equalsIgnoreCase(vcodec)) {
+                continue;
+            }
+            if (maxFps.getOrDefault(f.getHeight(), 0) >= 50 && f.getFps() < 50) {
                 continue;
             }
             VideoFormat current = best.get(f.getHeight());
@@ -95,7 +111,7 @@ public final class Engine {
         if (vcodec != null && vcodec.startsWith("avc")) {
             s += 30;
         }
-        s += Math.min(60, f.getFps());
+        s += Math.min(120, f.getFps() * 2);
         s += Math.min(30, f.getTbr() / 100);
         if (f.getFileSize() > 0) {
             s += 5;

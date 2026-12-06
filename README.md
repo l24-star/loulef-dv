@@ -3,7 +3,7 @@
 **Premium video downloader for Windows and Android — by It's Me Louay.**
 
 Download videos from TikTok, Instagram, Facebook, X, YouTube, Reddit, Vimeo and 1000+ other
-sites in the best quality the source allows: 4K, 1080p, 720p, up to 45 FPS, no account, no ads.
+sites in the best quality the source allows: 4K, 1080p, 720p, up to 60 FPS, no account, no ads.
 
 ![LOULEF D.V home screen](assets/screenshots/shot-01-home.png)
 
@@ -11,8 +11,8 @@ sites in the best quality the source allows: 4K, 1080p, 720p, up to 45 FPS, no a
 
 | Platform | File | Notes |
 | --- | --- | --- |
-| Windows 10 / 11 (64-bit) | [`LOULEF-DV-Setup-1.0.0.exe`](../../releases/latest) | Per-user NSIS installer, no admin rights needed |
-| Android 7.0+ | [`LOULEF-DV-1.0.0.apk`](../../releases/latest) | arm64-v8a + armeabi-v7a |
+| Windows 10 / 11 (64-bit) | [`LOULEF-DV-Setup-1.0.1.exe`](../../releases/latest) | Per-user NSIS installer, no admin rights needed |
+| Android 7.0+ | [`LOULEF-DV-1.0.1.apk`](../../releases/latest) | arm64-v8a + armeabi-v7a |
 
 Website: <https://l24-stargithubio.vercel.app/its-me-louay/download/>
 
