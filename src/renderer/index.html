@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; media-src 'self' https: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>LOULEF D.V</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar__brand">
+        <span class="dot"></span>
+        <span class="titlebar__name">LOULEF <b>D.V</b></span>
+        <span class="titlebar__tag">VIDEO DOWNLOADER</span>
+      </div>
+      <div class="titlebar__controls">
+        <button class="winbtn" id="winMin" aria-label="Minimize">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+        </button>
+        <button class="winbtn" id="winMax" aria-label="Maximize">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>
+        </button>
+        <button class="winbtn winbtn--close" id="winClose" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#22d3ee" />
+                  <stop offset="1" stop-color="#3b82f6" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="url(#g1)" stroke-width="2.5" opacity=".85" />
+              <path d="M24 21l17 11-17 11z" fill="url(#g1)" opacity=".55" />
+              <path d="M32 18v18m0 0l-7-7m7 7l7-7" fill="none" stroke="#eaf6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="brand__text">
+            <span class="brand__name">LOULEF</span>
+            <span class="brand__sub">D.V</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav__item is-active" data-view="download">
+            <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>
+            <span>Downloader</span>
+          </button>
+          <button class="nav__item" data-view="history">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 5v4h4" /><path d="M12 8v4l3 2" /></svg>
+            <span>History</span>
+          </button>
+          <button class="nav__item" data-view="settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v2m0 14v2M4.2 7.5l1.7 1M18.1 15.5l1.7 1M4.2 16.5l1.7-1M18.1 8.5l1.7-1" /></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="rail__foot">
+          <div class="engine" id="engineBadge"><span class="dot dot--idle"></span><span id="engineText">Engine…</span></div>
+          <button class="rail__link" id="siteLink">It's Me Louay ↗</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- ================= DOWNLOADER ================= -->
+        <section class="view is-active" id="view-download">
+          <div class="hero">
+            <p class="eyebrow">PREMIUM VIDEO DOWNLOADER</p>
+            <h1>Save any video.<br /><span class="grad">Clean. Fast. Yours.</span></h1>
+            <p class="hero__sub">Paste a link from TikTok, Instagram, Facebook, X and more — pick a quality and download.</p>
+          </div>
+
+          <form class="urlbar" id="urlForm" autocomplete="off">
+            <svg class="urlbar__icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>
+            <input id="urlInput" type="text" placeholder="Paste a video link…" spellcheck="false" />
+            <button type="button" class="btn btn--ghost" id="pasteBtn">Paste</button>
+            <button type="submit" class="btn btn--primary" id="analyzeBtn">
+              <span class="btn__label">Analyze</span>
+              <span class="spinner" hidden></span>
+            </button>
+          </form>
+          <p class="hint" id="urlHint">Only download content you own or have permission to use.</p>
+
+          <div class="result" id="result" hidden>
+            <article class="card preview">
+              <div class="preview__thumb">
+                <img id="thumb" alt="Video preview" />
+                <div class="preview__shade"></div>
+                <span class="preview__dur" id="duration">—</span>
+                <span class="preview__live" id="liveBadge" hidden>LIVE</span>
+                <button class="preview__play" id="previewBtn" type="button" aria-label="Preview video" title="Preview">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                </button>
+              </div>
+              <div class="preview__meta">
+                <span class="pill" id="source">SOURCE</span>
+                <h2 id="videoTitle">Video title</h2>
+                <p class="preview__by" id="videoUploader"></p>
+                <div class="preview__stats" id="stats"></div>
+                <button class="linklike" id="openSource">Open original ↗</button>
+              </div>
+            </article>
+
+            <section class="card quality">
+              <div class="card__head">
+                <h3>Choose quality</h3>
+                <span class="muted" id="qualityHint"></span>
+              </div>
+              <div class="chips" id="qualityChips"></div>
+              <p class="note">Up to 1080p · 30 FPS · 45 FPS when the source supports it · original quality when available.</p>
+            </section>
+
+            <section class="card save">
+              <div class="save__row">
+                <div class="save__cell">
+                  <span class="label">SAVE TO</span>
+                  <button class="path" id="savePath" title="Change folder">Videos/LOULEF D.V</button>
+                </div>
+                <div class="save__cell save__cell--right">
+                  <span class="label">ESTIMATED SIZE</span>
+                  <strong id="estSize">—</strong>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--big" id="downloadBtn">
+                <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" /></svg>
+                Download video
+              </button>
+            </section>
+          </div>
+
+          <section class="card progress" id="progressCard" hidden>
+            <div class="progress__head">
+              <div class="progress__id">
+                <img id="progThumb" alt="" />
+                <div>
+                  <p class="progress__title" id="progTitle">Downloading…</p>
+                  <p class="progress__meta" id="progMeta">Starting…</p>
+                </div>
+              </div>
+              <button class="btn btn--danger btn--sm" id="cancelBtn">Cancel</button>
+            </div>
+            <div class="bar"><div class="bar__fill" id="barFill"></div></div>
+            <div class="progress__stats">
+              <span id="progPercent">0%</span>
+              <span id="progSpeed">—</span>
+              <span id="progEta">—</span>
+            </div>
+          </section>
+
+          <div class="features">
+            <div class="feature">
+              <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z" /><path d="M9 12l2 2 4-4" /></svg>
+              <div><b>Private by design</b><span>Downloads run on your device. No account, no upload.</span></div>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24"><path d="M13 3L4 14h6l-1 7 9-11h-6z" /></svg>
+              <div><b>Fast engine</b><span>Multi-fragment download and instant MP4 merging.</span></div>
+            </div>
+            <div class="feature">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7" /></svg>
+              <div><b>Full quality</b><span>720p, 1080p, 30 &amp; 45 FPS, best original stream.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= HISTORY ================= -->
+        <section class="view" id="view-history">
+          <div class="view__head">
+            <div>
+              <p class="eyebrow">YOUR LIBRARY</p>
+              <h1 class="h1-sm">Download history</h1>
+            </div>
+            <div class="view__actions">
+              <button class="btn btn--ghost btn--sm" id="openFolderBtn">Open folder</button>
+              <button class="btn btn--danger btn--sm" id="clearHistoryBtn">Clear</button>
+            </div>
+          </div>
+          <div class="history" id="historyList"></div>
+        </section>
+
+        <!-- ================= SETTINGS ================= -->
+        <section class="view" id="view-settings">
+          <div class="view__head">
+            <div>
+              <p class="eyebrow">PREFERENCES</p>
+              <h1 class="h1-sm">Settings</h1>
+            </div>
+          </div>
+
+          <div class="card settings">
+            <div class="setting">
+              <div class="setting__text">
+                <b>Download folder</b>
+                <span id="settingsDir">—</span>
+              </div>
+              <div class="setting__actions">
+                <button class="btn btn--ghost btn--sm" id="pickDir">Change</button>
+                <button class="btn btn--ghost btn--sm" id="openDir">Open</button>
+              </div>
+            </div>
+
+            <div class="setting">
+              <div class="setting__text">
+                <b>Desktop notifications</b>
+                <span>Show a notification when a download finishes.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="notifToggle" />
+                <span class="switch__track"><span class="switch__thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="setting">
+              <div class="setting__text">
+                <b>Cookies file (optional)</b>
+                <span id="cookiesText">Not set — needed for private / login-only videos.</span>
+              </div>
+              <div class="setting__actions">
+                <button class="btn btn--ghost btn--sm" id="pickCookies">Choose</button>
+                <button class="btn btn--ghost btn--sm" id="clearCookies">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card about">
+            <div class="about__logo">
+              <svg viewBox="0 0 64 64">
+                <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="url(#g1)" stroke-width="2.5" />
+                <path d="M24 21l17 11-17 11z" fill="#22d3ee" opacity=".5" />
+                <path d="M32 18v18m0 0l-7-7m7 7l7-7" fill="none" stroke="#eaf6ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="about__text">
+              <b>LOULEF D.V</b>
+              <span id="versionText">Version —</span>
+              <span>Engine: <span id="engineVersion">…</span></span>
+              <p>Made by It's Me Louay. Downloads are saved locally; nothing is uploaded.</p>
+            </div>
+          </div>
+
+          <p class="legal">Respect copyright and platform terms. LOULEF D.V does not bypass DRM, logins or private content.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- ================= VIDEO PREVIEW ================= -->
+  <div class="modal" id="previewModal" hidden>
+    <div class="modal__backdrop" data-preview-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-label="Video preview">
+      <div class="modal__head">
+        <b id="previewTitle">Preview</b>
+        <button class="iconbtn" id="previewClose" aria-label="Close preview">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <video id="previewVideo" controls playsinline preload="metadata"></video>
+      <p class="modal__note">Preview may be a lower quality stream than the file you download.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

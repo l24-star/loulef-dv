@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#04060C</color>
+    <color name="bg_2">#070B14</color>
+    <color name="panel">#0A101C</color>
+    <color name="panel_2">#0D1626</color>
+    <color name="line">#1E2C44</color>
+    <color name="ink">#E9F2FF</color>
+    <color name="muted">#8EA2C0</color>
+    <color name="muted_2">#61748F</color>
+    <color name="cyan">#22D3EE</color>
+    <color name="blue">#3B82F6</color>
+    <color name="indigo">#6366F1</color>
+    <color name="danger">#FB7185</color>
+    <color name="ok">#34D399</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

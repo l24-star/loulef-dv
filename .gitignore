@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# electron-builder output
+dist/
+
+# bundled binaries (downloaded, not source)
+resources/bin/
+
+# test artifacts
+progress-test*/
+smoke-downloads/
+smoke-userdata*/
+screenshot-smoke.png
+*.log
+
+# android build output
+android/.gradle/
+android/build/
+android/app/build/
+
+# android secrets — never commit
+android/local.properties
+android/keystore.properties
+android/*.jks
+android/*.keystore
+
+# os / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,65 @@
+{
+  "name": "loulef-dv",
+  "version": "1.0.0",
+  "description": "LOULEF D.V - modern cross-platform video downloader",
+  "productName": "LOULEF D.V",
+  "author": "It's Me Louay",
+  "license": "UNLICENSED",
+  "main": "src/main/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "app-builder-bin": "^4.2.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.loulef.dv",
+    "productName": "LOULEF D.V",
+    "copyright": "Copyright © 2026 It's Me Louay",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "bin"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "LOULEF-DV-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LOULEF D.V",
+      "installerIcon": "build/icon.ico",
+      "uninstallDisplayName": "LOULEF D.V",
+      "artifactName": "LOULEF-DV-Setup-${version}.${ext}",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

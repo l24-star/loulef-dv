@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LOULEF D.V</string>
+    <string name="app_tag">VIDEO DOWNLOADER</string>
+    <string name="version_badge">v1.0</string>
+
+    <string name="url_hint">Paste a video link…</string>
+    <string name="video_link">VIDEO LINK</string>
+    <string name="paste">Paste</string>
+    <string name="analyze">Analyze link</string>
+    <string name="download">Download video</string>
+    <string name="download_complete">Download complete</string>
+    <string name="download_failed">Download failed</string>
+    <string name="download_started">Download started…</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="downloader">Downloader</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+
+    <string name="save_to">SAVE TO</string>
+    <string name="estimated_size">ESTIMATED SIZE</string>
+    <string name="choose_quality">CHOOSE QUALITY</string>
+    <string name="preview">Preview</string>
+    <string name="size_placeholder">—</string>
+    <string name="progress_zero">0%</string>
+
+    <string name="legal">Only download content you own or have permission to use. Respect copyright and platform terms. DRM-protected content is not supported.</string>
+
+    <string name="splash_preparing">Preparing the download engine…</string>
+    <string name="splash_failed">Could not start the engine\n%1$s</string>
+    <string name="preparing">Preparing…</string>
+    <string name="saving">Saving to gallery…</string>
+    <string name="cancelled">Download cancelled</string>
+
+    <string name="notif_channel">Downloads</string>
+    <string name="notif_channel_desc">Download progress and finished videos</string>
+
+    <string name="error_storage">Not enough storage to start the download.</string>
+    <string name="error_no_file">The video file was not produced. Try another quality.</string>
+    <string name="error_save">Could not save the video to your gallery.</string>
+    <string name="error_unsupported">This link is not supported. Check the URL and try again.</string>
+    <string name="error_private">This video is private or unavailable.</string>
+    <string name="error_login">This platform requires a signed-in session for that video.</string>
+    <string name="error_blocked">The platform blocked the request. Try again later.</string>
+    <string name="error_network">Network problem. Check your connection and retry.</string>
+    <string name="error_merge">Could not merge video and audio for this quality.</string>
+
+    <string name="history_sub">Videos saved by LOULEF D.V</string>
+    <string name="settings_sub">Storage, engine and preferences</string>
+    <string name="empty_history">No downloads yet</string>
+    <string name="empty_history_sub">Paste a link on the Downloader tab and your completed videos will appear here.</string>
+    <string name="clear">Clear</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_confirm">Remove all history entries? Your downloaded videos stay in the gallery.</string>
+    <string name="history_cleared">History cleared</string>
+
+    <string name="save_location">SAVE LOCATION</string>
+    <string name="save_location_value">Movies / LOULEF D.V</string>
+    <string name="save_location_hint">Videos are saved to your device gallery inside the LOULEF D.V folder. No account and no cloud upload.</string>
+
+    <string name="notifications">Notifications</string>
+    <string name="notifications_desc">Show progress and finished downloads</string>
+
+    <string name="engine">DOWNLOAD ENGINE</string>
+    <string name="engine_version">yt-dlp + ffmpeg</string>
+    <string name="update_engine">Update engine</string>
+    <string name="updating">Updating engine…</string>
+    <string name="engine_updated">Engine updated</string>
+    <string name="engine_current">Engine is already up to date</string>
+    <string name="engine_update_failed">Update failed: %1$s</string>
+
+    <string name="about">ABOUT</string>
+    <string name="about_body">LOULEF D.V downloads compatible videos straight to your phone with an on-device engine. No account, no server, no tracking. Only save content you own or are allowed to use.</string>
+    <string name="made_by">MADE BY IT\'S ME LOUAY</string>
+
+    <string name="link_required">Paste a video link first.</string>
+    <string name="analyzing">Reading video information…</string>
+    <string name="analyze_failed">Could not read this link\n%1$s</string>
+    <string name="select_quality">Choose a quality first.</string>
+    <string name="delete">Delete</string>
+    <string name="open">Open</string>
+    <string name="open_failed">No app can open this video.</string>
+    <string name="storage_permission">Allow storage access to save videos.</string>
+</resources>
