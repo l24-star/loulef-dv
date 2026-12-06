@@ -1,0 +1,19 @@
+LOULEF D.V — promo video (Tunisian Arabic)
+
+File: loulef-dv-promo-tn.mp4
+Format: 1080x1920 (9:16), 30 fps, H.264 + AAC
+Language: Tunisian Arabic voice-over + on-screen Arabic text
+
+Credits
+- Voice: Microsoft Edge TTS, ar-TN-HediNeural (Tunisian Arabic)
+- Music: "Inspired" by Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0
+  https://creativecommons.org/licenses/by/4.0/
+- Footage: LOULEF D.V app screenshots (assets/screenshots)
+
+Suggested description
+LOULEF D.V — حمّل أي فيديو من تيك توك، انستغرام، فيسبوك و X. جودة 4K و 60 إطار،
+بلا إعلانات، و الكل يخدم في جهازك. متوفّر على Windows و Android.
+حمّلو من: https://l24-stargithubio.vercel.app/its-me-louay/download/
+
+Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0.
