@@ -104,6 +104,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        findViewById(android.R.id.content).startAnimation(
+                android.view.animation.AnimationUtils.loadAnimation(this, R.anim.fade_in));
         prefs = getSharedPreferences("loulef_settings", 0);
 
         bindViews();
@@ -157,9 +159,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showPanel(int index) {
+        View target = index == 0 ? panelDownloader : index == 1 ? panelHistory : panelSettings;
+        boolean changed = target.getVisibility() != View.VISIBLE;
         panelDownloader.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
         panelHistory.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
         panelSettings.setVisibility(index == 2 ? View.VISIBLE : View.GONE);
+        if (changed) {
+            target.startAnimation(android.view.animation.AnimationUtils.loadAnimation(this, R.anim.panel_in));
+        }
         navDownload.setSelected(index == 0);
         navHistory.setSelected(index == 1);
         navSettings.setSelected(index == 2);

@@ -15,6 +15,7 @@
         android:paddingEnd="32dp">
 
         <FrameLayout
+            android:id="@+id/logoBadge"
             android:layout_width="112dp"
             android:layout_height="112dp"
             android:background="@drawable/thumb_bg">
