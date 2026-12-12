@@ -16,6 +16,26 @@ public class SplashActivity extends AppCompatActivity {
     private TextView status;
     private View retry;
     private ObjectAnimator breathe;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean finished;
+
+    private final Runnable stageTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (finished) {
+                return;
+            }
+            String st = App.stage();
+            if ("unpacking".equals(st)) {
+                status.setText(R.string.splash_unpacking);
+            } else if ("checking".equals(st)) {
+                status.setText(R.string.splash_checking);
+            } else if ("reset".equals(st)) {
+                status.setText(R.string.splash_reset);
+            }
+            handler.postDelayed(this, 900);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +55,7 @@ public class SplashActivity extends AppCompatActivity {
             startEngine(true);
         });
 
+        handler.postDelayed(stageTicker, 900);
         startEngine(false);
     }
 
@@ -52,6 +73,8 @@ public class SplashActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        finished = true;
+        handler.removeCallbacksAndMessages(null);
         if (breathe != null) {
             breathe.cancel();
             breathe = null;
@@ -63,6 +86,8 @@ public class SplashActivity extends AppCompatActivity {
         App.InitCallback callback = new App.InitCallback() {
             @Override
             public void onReady() {
+                finished = true;
+                handler.removeCallbacksAndMessages(null);
                 runOnUiThread(() -> {
                     startActivity(new android.content.Intent(SplashActivity.this, MainActivity.class));
                     overridePendingTransition(R.anim.screen_in, R.anim.screen_out);
@@ -72,6 +97,8 @@ public class SplashActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
+                finished = true;
+                handler.removeCallbacksAndMessages(null);
                 runOnUiThread(() -> {
                     status.setText(getString(R.string.splash_failed, message));
                     retry.setVisibility(View.VISIBLE);

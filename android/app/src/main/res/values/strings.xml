@@ -28,6 +28,9 @@
     <string name="legal">Only download content you own or have permission to use. Respect copyright and platform terms. DRM-protected content is not supported.</string>
 
     <string name="splash_preparing">Preparing the download engine…</string>
+    <string name="splash_unpacking">Unpacking python + ffmpeg… first run can take a minute.</string>
+    <string name="splash_checking">Checking the engine…</string>
+    <string name="splash_reset">Rebuilding the engine…</string>
     <string name="splash_failed">Could not start the engine\n%1$s</string>
     <string name="preparing">Preparing…</string>
     <string name="saving">Saving to gallery…</string>

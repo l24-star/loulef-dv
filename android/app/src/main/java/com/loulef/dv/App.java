@@ -10,21 +10,23 @@ import android.util.Log;
 import com.yausername.youtubedl_android.YoutubeDL;
 
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Owns the on-device yt-dlp engine. Initialisation unpacks python + ffmpeg,
  * so it happens once on a background thread and is shared by every screen.
  *
- * <p>init() only unzips files; it never proves that the python binary can run.
- * On some devices the bundled launcher fails at exec time, so every boot ends
- * with a real probe ({@code yt-dlp --version}). If the probe fails the unpacked
- * runtime is deleted and rebuilt once, then the exact device state is reported
- * instead of a silent "engine failed".</p>
+ * <p>Nothing in here may block the UI thread: the splash shows progress and a
+ * watchdog, and a stuck python interpreter can never freeze the app forever.</p>
  */
 public class App extends Application {
 
@@ -35,11 +37,26 @@ public class App extends Application {
     }
 
     private static final String TAG = "LoulefEngine";
-    private static final ExecutorService ENGINE = Executors.newSingleThreadExecutor();
+
+    /** Unzips the runtime (slow on first boot, never called twice at once). */
+    private static volatile ExecutorService enginePool;
+    /** Waits for the latch and delivers the callback without blocking anyone. */
+    private static final ExecutorService CALLBACKS = Executors.newCachedThreadPool();
+    /** Owns the python probe so it can be interrupted. */
+    private static final ExecutorService PROBE = Executors.newSingleThreadExecutor();
+    /** Fires if the whole boot never completes. */
+    private static final ScheduledExecutorService WATCHDOG = Executors.newSingleThreadScheduledExecutor();
+
     private static final AtomicBoolean STARTED = new AtomicBoolean(false);
+    private static volatile boolean delivered = false;
+    private static volatile int generation = 0;
 
     private static volatile boolean ready = false;
+    private static volatile boolean abandoned = false;
+    private static volatile boolean resetRequested = false;
     private static volatile String error = null;
+    private static volatile String version = "";
+    private static volatile String stage = "";
     private static volatile CountDownLatch latch = new CountDownLatch(1);
 
     @Override
@@ -49,6 +66,8 @@ public class App extends Application {
 
     public static void ensureInit(Context context, InitCallback callback) {
         final Context app = context.getApplicationContext();
+        final AtomicBoolean once = new AtomicBoolean(false);
+
         if (ready) {
             callback.onReady();
             return;
@@ -57,25 +76,50 @@ public class App extends Application {
             callback.onError(error);
             return;
         }
+
         if (STARTED.compareAndSet(false, true)) {
-            ENGINE.execute(() -> {
+            delivered = false;
+            final int gen = ++generation;
+            final ExecutorService pool = Executors.newSingleThreadExecutor();
+            enginePool = pool;
+            pool.execute(() -> {
                 try {
                     boot(app);
-                    ready = true;
+                    if (!abandoned && generation == gen) {
+                        ready = true;
+                    }
                 } catch (Throwable t) {
                     Log.e(TAG, "engine init failed", t);
-                    error = friendly(t) + "\n" + describe(app);
+                    if (!abandoned && generation == gen) {
+                        error = friendly(t) + "\n" + describe(app);
+                    }
                 } finally {
                     latch.countDown();
                 }
             });
+
+            // Watchdog: never let the splash spin forever.
+            WATCHDOG.schedule(() -> {
+                if (generation != gen || delivered || ready) {
+                    return;
+                }
+                Log.w(TAG, "engine boot timed out, stage=" + stage);
+                abandoned = true;
+                error = "Engine did not answer in time. Tap Retry.\n" + describe(app);
+                latch.countDown();
+            }, 100, TimeUnit.SECONDS);
         }
-        ENGINE.execute(() -> {
+
+        CALLBACKS.execute(() -> {
             try {
-                latch.await();
-            } catch (InterruptedException ignored) {
+                latch.await(130, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
+            if (!once.compareAndSet(false, true)) {
+                return;
+            }
+            delivered = true;
             if (ready) {
                 callback.onReady();
             } else {
@@ -86,23 +130,53 @@ public class App extends Application {
 
     /** Two attempts: a clean unpack, then a rebuilt one on failure. */
     private static void boot(Context app) throws Throwable {
+        if (resetRequested) {
+            resetRequested = false;
+            stage = "reset";
+            resetEngine(app);
+        }
         try {
             initOnce(app);
         } catch (Throwable first) {
+            if (abandoned) {
+                return;
+            }
             Log.w(TAG, "first engine boot failed, rebuilding runtime", first);
+            stage = "reset";
             resetEngine(app);
             initOnce(app);
         }
     }
 
     private static void initOnce(Context app) throws Throwable {
+        stage = "unpacking";
         YoutubeDL.getInstance().init(app);
-        // init() is only an unzip. Prove the interpreter really runs.
-        String version = YoutubeDL.getInstance().version(app);
-        if (version == null || version.trim().isEmpty()) {
+        // init() is only an unzip. Prove the interpreter really runs, with a
+        // timeout so a broken python can never hang the splash screen.
+        stage = "checking";
+        String probe = probeVersion(app);
+        if (probe == null || probe.trim().isEmpty()) {
             throw new IllegalStateException("python did not answer");
         }
+        version = probe.trim();
+        stage = "ready";
         Log.i(TAG, "engine ready: " + version);
+    }
+
+    private static String probeVersion(Context app) throws Exception {
+        Future<String> future = PROBE.submit(() -> YoutubeDL.getInstance().version(app));
+        try {
+            return future.get(20, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            future.cancel(true);
+            throw new IOException("python check timed out");
+        } catch (java.util.concurrent.ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof Exception) {
+                throw (Exception) cause;
+            }
+            throw new IOException(cause == null ? "python check failed" : cause.getMessage());
+        }
     }
 
     /**
@@ -147,9 +221,13 @@ public class App extends Application {
     public static void retry(Context context, InitCallback callback) {
         error = null;
         ready = false;
+        abandoned = false;
+        delivered = false;
+        version = "";
+        stage = "";
+        resetRequested = true;
         STARTED.set(false);
         latch = new CountDownLatch(1);
-        resetEngine(context.getApplicationContext());
         ensureInit(context, callback);
     }
 
@@ -157,16 +235,15 @@ public class App extends Application {
         return ready;
     }
 
+    /** Cached during boot; never talks to python from the UI thread. */
     public static String engineVersion(Context context) {
-        try {
-            String version = YoutubeDL.getInstance().version(context);
-            if (version == null || version.isEmpty()) {
-                version = YoutubeDL.getInstance().versionName(context);
-            }
-            return version == null || version.isEmpty() ? "2026.11.23" : version;
-        } catch (Throwable t) {
-            return "2026.11.23";
-        }
+        String v = version;
+        return v == null || v.isEmpty() ? "—" : v;
+    }
+
+    /** Coarse progress for the splash ("unpacking", "checking", "ready"). */
+    public static String stage() {
+        return stage;
     }
 
     /**

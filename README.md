@@ -12,9 +12,17 @@ sites in the best quality the source allows: 4K, 1080p, 720p, up to 60 FPS, no a
 | Platform | File | Notes |
 | --- | --- | --- |
 | Windows 10 / 11 (64-bit) | [`LOULEF-DV-Setup-1.0.2.exe`](../../releases/latest) | Per-user NSIS installer, no admin rights needed |
-| Android 7.0+ | [`LOULEF-DV-1.0.2.apk`](../../releases/latest) | arm64-v8a, armeabi-v7a, x86, x86_64, universal |
+| Android 7.0+ | [`LOULEF-DV-1.0.3.apk`](../../releases/latest) | arm64-v8a, armeabi-v7a, x86, x86_64, universal |
 
 Website: <https://l24-stargithubio.vercel.app/its-me-louay/download/>
+
+## What changed in 1.0.3 (Android)
+
+- Splash can no longer hang: the python probe stops after 20 s and the whole boot
+  after 100 s, then shows a clear error with a working Retry button.
+- Splash shows unpacking / checking / rebuilding stages; retry clears the runtime
+  on a background thread so the UI never freezes.
+- Settings reads the cached probe result instead of running python on the UI thread.
 
 ## What changed in 1.0.2 (Android)
 
