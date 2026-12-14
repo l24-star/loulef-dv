@@ -375,6 +375,7 @@ public class MainActivity extends AppCompatActivity {
                 .setAction(DownloadService.ACTION_START)
                 .putExtra(DownloadService.EXTRA_URL, currentUrl)
                 .putExtra(DownloadService.EXTRA_FORMAT, selected.formatId)
+                .putExtra(DownloadService.EXTRA_HEIGHT, selected.height)
                 .putExtra(DownloadService.EXTRA_QUALITY, selected.label)
                 .putExtra(DownloadService.EXTRA_TITLE, currentTitle)
                 .putExtra(DownloadService.EXTRA_THUMB, currentThumb);

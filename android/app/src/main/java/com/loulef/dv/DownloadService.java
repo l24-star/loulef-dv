@@ -43,6 +43,7 @@ public class DownloadService extends Service {
 
     public static final String EXTRA_URL = "url";
     public static final String EXTRA_FORMAT = "format";
+    public static final String EXTRA_HEIGHT = "height";
     public static final String EXTRA_QUALITY = "quality";
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_THUMB = "thumb";
@@ -96,6 +97,7 @@ public class DownloadService extends Service {
 
         final String url = intent.getStringExtra(EXTRA_URL);
         final String format = intent.getStringExtra(EXTRA_FORMAT);
+        final int formatHeight = intent.getIntExtra(EXTRA_HEIGHT, 0);
         title = intent.getStringExtra(EXTRA_TITLE);
         quality = intent.getStringExtra(EXTRA_QUALITY);
         thumb = intent.getStringExtra(EXTRA_THUMB);
@@ -117,7 +119,7 @@ public class DownloadService extends Service {
                 buildNotification(title, 0, getString(R.string.preparing)),
                 Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : 0);
 
-        worker = new Thread(() -> download(url, format), "loulef-download");
+        worker = new Thread(() -> download(url, format, formatHeight), "loulef-download");
         worker.start();
         return START_NOT_STICKY;
     }
@@ -134,7 +136,7 @@ public class DownloadService extends Service {
         stopSelf();
     }
 
-    private void download(String url, String formatId) {
+    private void download(String url, String formatId, int formatHeight) {
         // The service can be restarted by the system; make sure the engine is up.
         long deadline = System.currentTimeMillis() + 90_000L;
         while (!App.isReady() && System.currentTimeMillis() < deadline && !cancelled.get()) {
@@ -159,7 +161,7 @@ public class DownloadService extends Service {
 
         try {
             YoutubeDLRequest request = new YoutubeDLRequest(url);
-            request.addOption("-f", Engine.formatExpressionFromId(formatId));
+            request.addOption("-f", Engine.formatExpressionFromIdAndHeight(formatId, formatHeight));
             request.addOption("--no-playlist");
             request.addOption("--no-warnings");
             request.addOption("--merge-output-format", "mp4");

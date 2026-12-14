@@ -123,14 +123,32 @@ public final class Engine {
         if (q == null) {
             return "bestvideo*+bestaudio/best";
         }
-        return formatExpressionFromId(q.formatId);
+        return formatExpressionFromIdAndHeight(q.formatId, q.height);
+    }
+
+    /**
+     * Build a selector that survives a re-extraction. Stream ids from some sites
+     * (TikTok, Instagram, Facebook, YouTube live) are temporary: the id shown by
+     * the analysis step can be gone when the download starts, which made yt-dlp
+     * answer "Requested format is not available" even though the height exists.
+     * So the id is only a preference and every fallback is height based.
+     */
+    public static String formatExpressionFromIdAndHeight(String formatId, int height) {
+        StringBuilder sb = new StringBuilder();
+        boolean hasId = formatId != null && !formatId.isEmpty() && !"best".equals(formatId);
+        if (hasId) {
+            sb.append(formatId).append("+bestaudio/").append(formatId).append('/');
+        }
+        if (height > 0) {
+            sb.append("bestvideo[height<=").append(height).append("]+bestaudio/")
+                    .append("best[height<=").append(height).append("]/");
+        }
+        sb.append("bestvideo*+bestaudio/best");
+        return sb.toString();
     }
 
     public static String formatExpressionFromId(String formatId) {
-        if (formatId == null || formatId.isEmpty() || "best".equals(formatId)) {
-            return "bestvideo*+bestaudio/best";
-        }
-        return formatId + "+bestaudio/" + formatId + "/best";
+        return formatExpressionFromIdAndHeight(formatId, 0);
     }
 
     public static String formatDuration(int seconds) {

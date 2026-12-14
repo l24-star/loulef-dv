@@ -110,6 +110,21 @@ function estimateBytes(format, duration) {
   return 0;
 }
 
+/* Build a selector that still resolves after a re-extraction. Stream ids from
+   some sites (TikTok, Instagram, Facebook, YouTube live) are temporary: the id
+   returned by the analysis step can be gone when the download starts, which made
+   yt-dlp answer "Requested format is not available" even though the height was
+   listed. The id is kept as a preference, every fallback is height based. */
+function heightSelector(height, hasAudio) {
+  const parts = [];
+  if (Number.isFinite(height) && height > 0) {
+    if (!hasAudio) parts.push(`bestvideo[height<=${height}]+bestaudio`);
+    parts.push(`best[height<=${height}]`);
+  }
+  parts.push("bestvideo*+bestaudio", "best");
+  return parts.join("/");
+}
+
 function buildQualities(info) {
   const formats = Array.isArray(info.formats) ? info.formats : [];
   const duration = Number.isFinite(info.duration) ? info.duration : 0;
@@ -145,7 +160,9 @@ function buildQualities(info) {
       size: size || null,
       sizeText: humanBytes(size),
       hasAudio,
-      selector: hasAudio ? pick.format_id : `${pick.format_id}+bestaudio/best[height<=${height}]`
+      selector: hasAudio
+        ? `${pick.format_id}/${heightSelector(height, true)}`
+        : `${pick.format_id}+bestaudio/${heightSelector(height, false)}`
     });
   }
 
@@ -239,41 +256,44 @@ class Engine {
     const tmp = path.join(os.tmpdir(), `loulef-${id}.txt`);
     const template = path.join(dir, "%(title).150B [%(id)s].%(ext)s");
 
-    const args = [
-      url,
-      "-f",
-      selector || "bestvideo+bestaudio/best",
-      "--merge-output-format",
-      "mp4",
-      "-o",
-      template,
-      "--no-playlist",
-      "--newline",
-      "--no-warnings",
-      "--no-mtime",
-      "--retries",
-      "3",
-      "--fragment-retries",
-      "3",
-      "--concurrent-fragments",
-      "4",
-      "--ffmpeg-location",
-      this.ffmpeg,
-      "--progress-template",
-      "download:%(progress)j",
-      "--print-to-file",
-      "after_move:filepath",
-      tmp
-    ];
-    if (cookies && fs.existsSync(cookies)) args.unshift("--cookies", cookies);
+    const buildArgs = (sel) => {
+      const a = [
+        url,
+        "-f",
+        sel || "bestvideo+bestaudio/best",
+        "--merge-output-format",
+        "mp4",
+        "-o",
+        template,
+        "--no-playlist",
+        "--newline",
+        "--no-warnings",
+        "--no-mtime",
+        "--retries",
+        "3",
+        "--fragment-retries",
+        "3",
+        "--concurrent-fragments",
+        "4",
+        "--ffmpeg-location",
+        this.ffmpeg,
+        "--progress-template",
+        "download:%(progress)j",
+        "--print-to-file",
+        "after_move:filepath",
+        tmp
+      ];
+      if (cookies && fs.existsSync(cookies)) a.unshift("--cookies", cookies);
+      return a;
+    };
 
-    const child = spawn(this.ytdlp, args, { windowsHide: true });
-    const handle = { id, child, canceled: false };
+    const handle = { id, child: null, canceled: false };
     this.jobs.set(id, handle);
 
     let stdoutBuf = "";
     let stderr = "";
     let lastEmit = 0;
+    let attempt = 0;
 
     const emit = (data) => {
       const now = Date.now();
@@ -282,52 +302,25 @@ class Engine {
       callbacks.onProgress({ id, ...data });
     };
 
-    child.stdout.on("data", (chunk) => {
-      stdoutBuf += chunk.toString("utf8");
-      const lines = stdoutBuf.split(/\r?\n/);
-      stdoutBuf = lines.pop() || "";
-      for (const line of lines) {
-        /* yt-dlp prints the progress template as raw JSON (the "download:" part
-           only selects the progress type, it is not echoed in the output). */
-        const text = line.trim();
-        let raw = null;
-        if (text.startsWith("{")) raw = text;
-        else if (text.startsWith("download:")) raw = text.slice(9);
-        if (!raw) continue;
-        try {
-          const p = JSON.parse(raw);
-          const total = p.total_bytes || p.total_bytes_estimate || 0;
-          const done = p.downloaded_bytes || 0;
-          const percent = total ? Math.min(100, (done / total) * 100) : 0;
-          emit({
-            percent,
-            downloaded: done,
-            total: total || null,
-            speed: p.speed || null,
-            eta: Number.isFinite(p.eta) ? p.eta : null,
-            filename: p.filename || null,
-            status: p.status || "downloading"
-          });
-        } catch (e) {}
-      }
-    });
-
-    child.stderr.on("data", (d) => {
-      if (stderr.length < 32 * 1024) stderr += d.toString("utf8");
-    });
-
-    child.on("error", (e) => {
-      this.jobs.delete(id);
-      callbacks.onError({ id, message: friendly(e.message) });
-    });
-
-    child.on("close", async (code) => {
+    const onClose = async (code) => {
       this.jobs.delete(id);
       if (handle.canceled) {
         callbacks.onError({ id, canceled: true, message: "Download canceled." });
         return;
       }
       if (code !== 0) {
+        /* the format id expired between the analysis and the download: retry
+           once with a pure "best" selector so the user still gets the video */
+        if (attempt === 0 && /Requested format is not available|not available for this video/i.test(stderr)) {
+          attempt = 1;
+          stdoutBuf = "";
+          stderr = "";
+          lastEmit = 0;
+          this.jobs.set(id, handle);
+          callbacks.onProgress({ id, percent: 0, downloaded: 0, total: null, speed: null, eta: null, status: "retrying" });
+          launch("bestvideo*+bestaudio/best");
+          return;
+        }
         callbacks.onError({ id, message: friendly(stderr) });
         return;
       }
@@ -357,7 +350,56 @@ class Engine {
         fps,
         title
       });
-    });
+    };
+
+    const launch = (sel) => {
+      const child = spawn(this.ytdlp, buildArgs(sel), { windowsHide: true });
+      handle.child = child;
+
+      child.stdout.on("data", (chunk) => {
+        stdoutBuf += chunk.toString("utf8");
+        const lines = stdoutBuf.split(/\r?\n/);
+        stdoutBuf = lines.pop() || "";
+        for (const line of lines) {
+          /* yt-dlp prints the progress template as raw JSON (the "download:" part
+             only selects the progress type, it is not echoed in the output). */
+          const text = line.trim();
+          let raw = null;
+          if (text.startsWith("{")) raw = text;
+          else if (text.startsWith("download:")) raw = text.slice(9);
+          if (!raw) continue;
+          try {
+            const p = JSON.parse(raw);
+            const total = p.total_bytes || p.total_bytes_estimate || 0;
+            const done = p.downloaded_bytes || 0;
+            const percent = total ? Math.min(100, (done / total) * 100) : 0;
+            emit({
+              percent,
+              downloaded: done,
+              total: total || null,
+              speed: p.speed || null,
+              eta: Number.isFinite(p.eta) ? p.eta : null,
+              filename: p.filename || null,
+              status: p.status || "downloading"
+            });
+          } catch (e) {}
+        }
+      });
+
+      child.stderr.on("data", (d) => {
+        if (stderr.length < 32 * 1024) stderr += d.toString("utf8");
+      });
+
+      child.on("error", (e) => {
+        this.jobs.delete(id);
+        callbacks.onError({ id, message: friendly(e.message) });
+      });
+
+      child.on("close", onClose);
+      return child;
+    };
+
+    launch(selector);
 
     return { id };
   }
